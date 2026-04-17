@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ellis Island: 1880–1920</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+Pro:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f4ead5;
+    --paper-dark: #e6d9ba;
+    --ink: #2a1f14;
+    --ink-light: #55463a;
+    --accent: #8b2e2e;          /* muted red */
+    --accent-dark: #6b1f1f;
+    --blue: #1a3a5a;             /* deep navy */
+    --gold: #b8860b;             /* aged brass */
+    --card-bg: #fbf5e4;
+    --shadow: rgba(40, 25, 10, 0.25);
+    --push: #8b2e2e;
+    --pull: #1a5a3a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    background: var(--paper);
+    background-image:
+      radial-gradient(ellipse at top left, rgba(120, 90, 40, 0.08), transparent 50%),
+      radial-gradient(ellipse at bottom right, rgba(60, 40, 20, 0.08), transparent 50%);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.75;
+  }
+
+  /* ===== TITLE SCREEN ===== */
+  #title-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    background:
+      linear-gradient(180deg, rgba(10,15,25,0.85) 0%, rgba(20,30,45,0.92) 100%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><defs><pattern id='p' width='80' height='80' patternUnits='userSpaceOnUse'><circle cx='40' cy='40' r='1' fill='%23b8860b' opacity='0.3'/></pattern></defs><rect width='400' height='400' fill='url(%23p)'/></svg>");
+    color: #eceae4;
+  }
+
+  #title-screen h1 {
+    font-size: 3.2rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.25rem;
+    text-transform: uppercase;
+    color: #f4ead5;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+  }
+
+  #title-screen .subtitle {
+    font-size: 1.25rem;
+    font-style: italic;
+    color: var(--gold);
+    margin-bottom: 2rem;
+    letter-spacing: 0.02em;
+  }
+
+  #title-screen .intro-text {
+    max-width: 640px;
+    font-size: 1rem;
+    line-height: 1.9;
+    color: #c9c0a8;
+    margin-bottom: 2.5rem;
+  }
+
+  #title-screen .intro-text em {
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .gate-box {
+    background: rgba(20, 15, 10, 0.6);
+    border: 1px solid rgba(184, 134, 11, 0.4);
+    padding: 1.5rem 2rem;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .gate-box label {
+    display: block;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+
+  .gate-box input {
+    font-family: 'Special Elite', 'Courier New', monospace;
+    font-size: 1.1rem;
+    padding: 0.7rem 1rem;
+    width: 100%;
+    background: #f4ead5;
+    border: 2px solid #8a7238;
+    color: var(--ink);
+    text-align: center;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .gate-error {
+    color: #e57373;
+    font-size: 0.85rem;
+    font-style: italic;
+    margin-top: 0.7rem;
+    min-height: 1.2em;
+  }
+
+  .btn {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 0.9rem 2.4rem;
+    background: var(--accent);
+    color: #f4ead5;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 1rem;
+  }
+
+  .btn:hover { background: var(--accent-dark); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { background: #555; cursor: not-allowed; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+  }
+  .btn-ghost:hover { background: rgba(184, 134, 11, 0.15); }
+
+  /* ===== APP SHELL ===== */
+  #app { display: none; }
+  #app.active { display: block; }
+
+  /* ===== STATS BAR ===== */
+  #stats-bar {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.7rem 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 0.82rem;
+    border-bottom: 2px solid var(--gold);
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .stats-left {
+    display: flex;
+    gap: 1.8rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .stat-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .stat-value {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1rem;
+    color: var(--paper);
+    font-weight: 700;
+  }
+
+  .stats-right {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .icon-btn {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    background: transparent;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    padding: 0.4rem 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .icon-btn:hover { background: var(--gold); color: var(--ink); }
+
+  /* ===== MAP PANEL ===== */
+  #map-panel {
+    display: none;
+    background: #0f1b2a;
+    border-bottom: 3px solid var(--accent);
+    padding: 0;
+  }
+  #map-panel.active { display: block; }
+
+  .map-wrapper {
+    position: relative;
+    max-width: 1000px;
+    margin: 0 auto;
+    height: 260px;
+    background: #0f1b2a;
+    overflow: hidden;
+  }
+
+  .map-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .map-callout {
+    position: absolute;
+    top: 12px;
+    right: 18px;
+    font-family: 'Source Sans Pro', sans-serif;
+    text-align: right;
+    z-index: 5;
+  }
+  .callout-location {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+  }
+  .callout-date {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .map-dot { fill: #3a5068; stroke: rgba(255,255,255,0.3); stroke-width: 1.5; transition: all 0.5s; }
+  .map-dot.visited { fill: var(--blue); stroke: rgba(255,255,255,0.7); }
+  .map-dot.current {
+    fill: var(--gold);
+    stroke: #fff;
+    stroke-width: 2;
+    filter: drop-shadow(0 0 8px rgba(184,134,11,0.8));
+  }
+  .map-label {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    fill: rgba(255,255,255,0.4);
+    text-anchor: middle;
+    transition: fill 0.5s;
+  }
+  .map-label.visited, .map-label.current { fill: rgba(255,255,255,0.9); }
+  .map-line { stroke: var(--gold); stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; opacity: 0; transition: opacity 0.6s; }
+  .map-line.active { opacity: 0.7; }
+  .map-land { fill: #1f3347; stroke: rgba(184,134,11,0.2); stroke-width: 0.5; }
+
+  /* ===== SCENE CONTAINER ===== */
+  #scene-container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2.5rem 1.8rem 5rem;
+  }
+
+  .scene-location {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+  }
+
+  .scene-date {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 0.78rem;
+    color: var(--ink-light);
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  .scene-title {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 1.3rem;
+    color: var(--ink);
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 0.6rem;
+  }
+
+  .scene-body p {
+    font-size: 1.02rem;
+    margin-bottom: 1.1rem;
+    color: var(--ink);
+  }
+
+  .scene-body em { color: var(--accent); font-style: italic; }
+
+  .scene-body blockquote {
+    border-left: 3px solid var(--gold);
+    padding: 0.2rem 1.2rem;
+    margin: 1.3rem 0;
+    font-style: italic;
+    color: var(--ink-light);
+    background: rgba(184, 134, 11, 0.06);
+  }
+
+  .scene-image {
+    width: 100%;
+    max-height: 340px;
+    object-fit: cover;
+    margin: 1.2rem 0;
+    filter: sepia(0.25) contrast(1.05);
+    border: 1px solid var(--paper-dark);
+    box-shadow: 0 3px 10px var(--shadow);
+  }
+
+  .source-link {
+    display: inline-block;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 0.85rem;
+    color: var(--blue);
+    text-decoration: underline;
+    cursor: pointer;
+    font-weight: 600;
+    margin: 0.3rem 0.3rem 0.3rem 0;
+  }
+  .source-link::before { content: "📜 "; }
+
+  /* ===== CHOICE CARDS ===== */
+  .choices {
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .choice-card {
+    background: var(--card-bg);
+    border: 1px solid var(--paper-dark);
+    border-left: 4px solid var(--blue);
+    padding: 1rem 1.3rem;
+    cursor: pointer;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 0.98rem;
+    color: var(--ink);
+    transition: all 0.2s;
+    text-align: left;
+    line-height: 1.55;
+  }
+  .choice-card:hover {
+    background: #fff8e4;
+    border-left-color: var(--accent);
+    transform: translateX(3px);
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+  .choice-card .choice-flavor {
+    display: block;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 0.8rem;
+    color: var(--ink-light);
+    font-style: italic;
+    margin-top: 0.4rem;
+  }
+
+  /* ===== OUTCOME TEXT ===== */
+  .outcome {
+    background: rgba(184, 134, 11, 0.1);
+    border: 1px dashed var(--gold);
+    padding: 1rem 1.3rem;
+    margin: 1.5rem 0;
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  .outcome strong { font-style: normal; color: var(--accent-dark); }
+
+  /* ===== FACTOR REVEAL ===== */
+  .factor-reveal {
+    margin: 1.3rem 0;
+    padding: 1rem 1.3rem;
+    background: #fff8e4;
+    border: 2px solid var(--gold);
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 0.92rem;
+    animation: factorIn 0.6s ease;
+  }
+
+  @keyframes factorIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .factor-reveal .factor-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 0.2rem 0.6rem;
+    color: #fff;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+  }
+  .factor-reveal .factor-tag.push { background: var(--push); }
+  .factor-reveal .factor-tag.pull { background: var(--pull); }
+  .factor-reveal .factor-name {
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 1rem;
+  }
+  .factor-reveal .factor-desc {
+    display: block;
+    margin-top: 0.4rem;
+    color: var(--ink-light);
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+
+  /* ===== MODAL ===== */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 8, 5, 0.82);
+    z-index: 1000;
+    align-items: flex-start;
+    justify-content: center;
+    overflow-y: auto;
+    padding: 3rem 1rem;
+  }
+  .modal-backdrop.active { display: flex; }
+
+  .modal {
+    background: var(--card-bg);
+    max-width: 640px;
+    width: 100%;
+    padding: 2rem 2.2rem;
+    border: 1px solid var(--paper-dark);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+    position: relative;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 0.7rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    font-size: 1.6rem;
+    color: var(--ink-light);
+    cursor: pointer;
+    line-height: 1;
+  }
+  .modal-close:hover { color: var(--accent); }
+
+  .modal-kicker {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+  .modal h3 {
+    font-size: 1.5rem;
+    margin-bottom: 0.3rem;
+    color: var(--ink);
+  }
+  .modal .modal-meta {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 0.8rem;
+    color: var(--ink-light);
+    margin-bottom: 1rem;
+    font-style: italic;
+  }
+  .modal-body { font-size: 0.98rem; }
+  .modal-body p { margin-bottom: 0.9rem; }
+  .modal-body blockquote {
+    border-left: 3px solid var(--gold);
+    padding: 0.3rem 1rem;
+    margin: 1rem 0;
+    font-style: italic;
+    color: var(--ink-light);
+  }
+
+  /* ===== FACTOR LOG MODAL ===== */
+  .factor-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+  @media (max-width: 600px) { .factor-list { grid-template-columns: 1fr; } }
+  .factor-list-item {
+    border: 1px solid var(--paper-dark);
+    padding: 0.8rem;
+    font-size: 0.88rem;
+    background: #fff;
+  }
+  .factor-list-item .factor-tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.15rem 0.5rem;
+    color: #fff;
+    margin-right: 0.4rem;
+    font-family: 'Source Sans Pro', sans-serif;
+  }
+  .factor-list-item .factor-tag.push { background: var(--push); }
+  .factor-list-item .factor-tag.pull { background: var(--pull); }
+  .factor-list-empty {
+    color: var(--ink-light);
+    font-style: italic;
+    padding: 1rem 0;
+  }
+
+  /* ===== ORIGIN SELECTION ===== */
+  #origin-screen {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 5rem;
+  }
+  #origin-screen h2 {
+    font-size: 2.2rem;
+    text-align: center;
+    margin-bottom: 0.5rem;
+  }
+  #origin-screen .sub {
+    text-align: center;
+    color: var(--ink-light);
+    font-style: italic;
+    margin-bottom: 2.5rem;
+  }
+  .origin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.4rem;
+  }
+  .origin-card {
+    background: var(--card-bg);
+    border: 1px solid var(--paper-dark);
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+  }
+  .origin-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px var(--shadow);
+    border-color: var(--accent);
+  }
+  .origin-card h3 {
+    font-size: 1.35rem;
+    color: var(--ink);
+    margin-bottom: 0.3rem;
+  }
+  .origin-card .origin-region {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 0.8rem;
+    font-weight: 700;
+  }
+  .origin-card .origin-desc {
+    font-size: 0.92rem;
+    color: var(--ink-light);
+    line-height: 1.6;
+    flex-grow: 1;
+  }
+  .origin-card .origin-select {
+    margin-top: 1rem;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--blue);
+    font-weight: 700;
+  }
+
+  /* ===== REFLECTION ===== */
+  .reflection-summary {
+    background: #fff;
+    border: 1px solid var(--paper-dark);
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+  }
+  .reflection-summary h4 {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 0.8rem;
+  }
+  .reflection-form textarea {
+    width: 100%;
+    min-height: 120px;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1rem;
+    padding: 0.9rem;
+    border: 1px solid var(--paper-dark);
+    background: #fff;
+    color: var(--ink);
+    resize: vertical;
+    margin-bottom: 1rem;
+  }
+
+  @media (max-width: 700px) {
+    #title-screen h1 { font-size: 2.2rem; }
+    .scene-title { font-size: 1.5rem; }
+    .stats-left { gap: 1rem; }
+    .stat-value { font-size: 0.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ TITLE SCREEN ============ -->
+<div id="title-screen">
+  <h1>Ellis Island</h1>
+  <div class="subtitle">1880 – 1920</div>
+  <div class="intro-text">
+    Between 1880 and 1920, more than <em>23 million</em> people crossed oceans to reach the United States.
+    Some fled famine and violence. Others chased land, work, or the simple promise of a different life.
+    <br><br>
+    In this simulation, you will <em>become one of them</em>. The choices you face are drawn from real letters,
+    photographs, and records. What pushed people out? What pulled them here? You are about to find out —
+    the way they did.
+  </div>
+
+  <div class="gate-box">
+    <label for="access-code">Class Access Code</label>
+    <input id="access-code" type="text" autocomplete="off" placeholder="enter code" maxlength="20">
+    <div class="gate-error" id="gate-error"></div>
+    <button class="btn" id="enter-btn">Enter Simulation</button>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="app">
+
+  <!-- Stats Bar -->
+  <div id="stats-bar">
+    <div class="stats-left">
+      <div class="stat-item"><span class="stat-label">Year</span><span class="stat-value" id="stat-year">—</span></div>
+      <div class="stat-item"><span class="stat-label">Money</span><span class="stat-value" id="stat-money">—</span></div>
+      <div class="stat-item"><span class="stat-label">Family</span><span class="stat-value" id="stat-family">—</span></div>
+      <div class="stat-item"><span class="stat-label">Health</span><span class="stat-value" id="stat-health">—</span></div>
+      <div class="stat-item"><span class="stat-label">Hope</span><span class="stat-value" id="stat-hope">—</span></div>
+    </div>
+    <div class="stats-right">
+      <button class="icon-btn" id="factors-btn">Factors (<span id="factor-count">0</span>)</button>
+      <button class="icon-btn" id="restart-btn">Restart</button>
+    </div>
+  </div>
+
+  <!-- Map Panel -->
+  <div id="map-panel">
+    <div class="map-wrapper">
+      <div class="map-callout">
+        <div class="callout-location" id="map-location">—</div>
+        <div class="callout-date" id="map-date">—</div>
+      </div>
+      <svg class="map-svg" viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid meet">
+        <!-- Europe (right) -->
+        <path class="map-land" d="M 660 40 Q 700 30 760 50 Q 820 40 880 60 Q 940 70 960 110 Q 970 150 940 175 Q 900 195 860 190 Q 820 200 790 185 Q 760 195 730 180 Q 700 170 680 150 Q 660 135 655 100 Z"/>
+        <!-- Italian boot -->
+        <path class="map-land" d="M 790 130 Q 800 135 810 155 Q 815 180 810 200 Q 800 215 795 210 Q 790 195 792 175 Q 788 155 790 130 Z"/>
+        <!-- Britain / Ireland -->
+        <path class="map-land" d="M 640 60 Q 655 55 670 70 Q 675 95 665 110 Q 650 115 640 105 Q 635 85 640 60 Z"/>
+        <path class="map-land" d="M 615 75 Q 625 70 635 85 Q 635 100 625 105 Q 615 100 615 75 Z"/>
+
+        <!-- USA East Coast (left) -->
+        <path class="map-land" d="M 40 70 Q 80 50 140 65 Q 200 60 240 90 Q 270 120 250 160 Q 220 185 180 180 Q 130 185 90 170 Q 50 150 35 110 Z"/>
+
+        <!-- Journey line -->
+        <path id="journey-line-1" class="map-line" d="M 800 140 Q 600 60 350 100" />
+        <path id="journey-line-2" class="map-line" d="M 350 100 Q 280 110 230 125" />
+
+        <!-- Origin dots (Europe) -->
+        <g id="dot-naples">
+          <circle class="map-dot" cx="800" cy="165" r="6"/>
+          <text class="map-label" x="800" y="190">Naples</text>
+        </g>
+        <g id="dot-queenstown">
+          <circle class="map-dot" cx="628" cy="95" r="6"/>
+          <text class="map-label" x="628" y="75">Queenstown</text>
+        </g>
+        <g id="dot-hamburg">
+          <circle class="map-dot" cx="770" cy="70" r="6"/>
+          <text class="map-label" x="770" y="55">Hamburg</text>
+        </g>
+
+        <!-- Atlantic crossing (middle) -->
+        <g id="dot-atlantic">
+          <circle class="map-dot" cx="480" cy="120" r="6"/>
+          <text class="map-label" x="480" y="145">Atlantic</text>
+        </g>
+
+        <!-- Ellis Island / NYC -->
+        <g id="dot-ellis">
+          <circle class="map-dot" cx="225" cy="125" r="6"/>
+          <text class="map-label" x="225" y="150">Ellis Island</text>
+        </g>
+        <g id="dot-nyc">
+          <circle class="map-dot" cx="215" cy="110" r="5"/>
+          <text class="map-label" x="215" y="100">New York</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Origin Select Screen -->
+  <div id="origin-screen">
+    <h2>Who will you be?</h2>
+    <p class="sub">Each story is drawn from the lives of real immigrants. Choose one — and live it.</p>
+    <div class="origin-grid" id="origin-grid"></div>
+  </div>
+
+  <!-- Scene Container -->
+  <div id="scene-container" style="display:none;"></div>
+
+</div>
+
+<!-- ============ MODAL ============ -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal">
+    <button class="modal-close" id="modal-close">&times;</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+/* ===============================================================
+   ELLIS ISLAND SIMULATION — 1880–1920
+   Single-file educational simulation modeled on the Vietnam sim.
+   =============================================================== */
+
+// ---------- CONFIG ----------
+const ACCESS_CODE = "LIBERTY1892"; // Teacher: change here to rotate classes.
+
+// ---------- GAME STATE ----------
+let state = {
+  origin: null,
+  sceneIndex: 0,
+  year: 1880,
+  money: 0,
+  family: "—",
+  health: "Good",
+  hope: "Uncertain",
+  location: "—",
+  discoveredFactors: [],   // array of factor keys
+  mapStage: null,           // 'origin' | 'atlantic' | 'ellis' | 'nyc'
+  reflection: ""
+};
+
+// ---------- FACTORS DICTIONARY ----------
+// Each factor has a type (push/pull), name, and plain-English description.
+const FACTORS = {
+  // ========== PUSH ==========
+  famine:              { type: "push", name: "Famine & Hunger",               desc: "Crop failures and food shortages left families unable to eat or pay rent. Ireland's potato famine (1845–52) killed a million and pushed emigration for decades after." },
+  poverty:             { type: "push", name: "Rural Poverty",                 desc: "In southern Italy, Ireland, and parts of Eastern Europe, peasants owned little land and earned almost nothing. Emigration was often the only path out of generational poverty." },
+  overpopulation:      { type: "push", name: "Overpopulation",                desc: "Too many people on too little land. Southern Italy's population doubled between 1861 and 1911 while farmable land shrank." },
+  land_shortage:       { type: "push", name: "Lack of Land Ownership",        desc: "Peasants often farmed land owned by wealthy landlords, keeping little of what they grew. Owning land in America was a dream worth crossing an ocean for." },
+  conscription:        { type: "push", name: "Forced Military Service",        desc: "Young men faced years — sometimes decades — of required army service, often in wars that weren't theirs. Russia's Tsar could draft Jewish boys for 25 years." },
+  pogroms:             { type: "push", name: "Pogroms (Anti-Jewish Violence)",desc: "Between 1881 and 1914, organized mobs attacked Jewish communities across the Russian Empire, killing thousands, burning homes, and driving mass emigration." },
+  religious_persecution:{type: "push", name: "Religious Persecution",         desc: "Laws restricted where Jews could live, what jobs they could hold, and how they could worship. Similar persecution affected Catholics, Mennonites, and others." },
+  political_oppression:{ type: "push", name: "Political Oppression",          desc: "Autocratic governments jailed or exiled dissenters. For many, America represented the freedom to speak, vote, and organize." },
+  disease:             { type: "push", name: "Disease Epidemics",             desc: "Cholera, tuberculosis, and typhus swept through crowded villages where clean water and medical care were scarce." },
+  absentee_landlords:  { type: "push", name: "Absentee Landlords",            desc: "Wealthy landlords who never visited still collected rent from poor tenants, evicting those who fell behind." },
+  natural_disaster:    { type: "push", name: "Natural Disasters",             desc: "Volcanic eruptions (Mount Vesuvius 1906, Etna), earthquakes (Messina 1908), and floods destroyed villages and harvests." },
+
+  // ========== PULL ==========
+  jobs:                { type: "pull", name: "Industrial Jobs",               desc: "American factories, steel mills, mines, and railroads hired unskilled workers by the thousands. Wages were low by modern standards but 3–10× what workers earned at home." },
+  family_network:      { type: "pull", name: "Family Already in America",     desc: "Once one family member arrived and sent letters home, others followed. Chain migration brought entire villages to the same American neighborhoods." },
+  land_availability:   { type: "pull", name: "Cheap Land (Homestead Act)",    desc: "The 1862 Homestead Act offered 160 acres to anyone who farmed it for five years — a dream impossible in the old country." },
+  religious_freedom:   { type: "pull", name: "Religious Freedom",             desc: "The U.S. Constitution protected the free exercise of religion. Jews, Catholics, and persecuted Protestants could worship openly." },
+  democracy:           { type: "pull", name: "Democratic Government",         desc: "Immigrants could eventually vote, speak freely, and participate in government — rights denied to most in their home countries." },
+  education:           { type: "pull", name: "Free Public Education",         desc: "American public schools were free and open to immigrant children, offering a path upward that didn't exist at home." },
+  letters_home:        { type: "pull", name: "'America Letters'",             desc: "Letters from immigrants back to their villages, often exaggerating success, convinced millions more to follow." },
+  birds_of_passage:    { type: "pull", name: "Temporary Work (Birds of Passage)", desc: "Many Italians came to earn money and return home. About one-third of Italian immigrants did go back — but many decided to stay." },
+  steamship_lines:     { type: "pull", name: "Affordable Steamship Tickets",  desc: "By the 1890s, steamships cut the Atlantic crossing from weeks to days, and steerage tickets cost as little as $25–35 — expensive but possible." },
+
+  // ========== SYSTEM / EXPERIENCE ==========
+  steerage:            { type: "push", name: "Steerage Conditions",           desc: "Most immigrants crossed in steerage — the lowest deck — with poor ventilation, shared bunks, and limited food. Disease spread easily." },
+  ellis_inspection:    { type: "pull", name: "Ellis Island Processing",       desc: "Ellis Island opened Jan 1, 1892. About 98% of arrivals were admitted. The 2% turned away often had contagious diseases or were deemed 'likely to become a public charge.'" },
+  nativism:            { type: "push", name: "American Nativism",             desc: "Not all Americans welcomed newcomers. Nativist groups pushed for restrictions, leading to laws like the Chinese Exclusion Act (1882) and the quota system (1921, 1924)." }
+};
+
+// ---------- PRIMARY SOURCES ----------
+const SOURCES = {
+  lazarus: {
+    kicker: "Primary Source",
+    title: "The New Colossus",
+    meta: "Emma Lazarus, 1883 — engraved on the Statue of Liberty pedestal in 1903.",
+    body: `
+      <p>Emma Lazarus wrote this sonnet to raise money for the Statue of Liberty's pedestal. For decades after, its words defined how Americans imagined their country — a nation of welcome.</p>
+      <blockquote>
+        "Give me your tired, your poor,<br>
+        Your huddled masses yearning to breathe free,<br>
+        The wretched refuse of your teeming shore.<br>
+        Send these, the homeless, tempest-tost to me,<br>
+        I lift my lamp beside the golden door!"
+      </blockquote>
+      <p><em>Think about it:</em> Do the choices Americans made between 1880 and 1924 match these words? What does it mean to be the "golden door"?</p>
+    `
+  },
+  riis: {
+    kicker: "Primary Source",
+    title: "How the Other Half Lives",
+    meta: "Jacob Riis, 1890 — photojournalism of New York tenement life.",
+    body: `
+      <p>Jacob Riis, himself a Danish immigrant, photographed and wrote about the overcrowded tenements where new arrivals lived — often 10–15 people to a room, with no windows, heat, or running water.</p>
+      <blockquote>"In the tenements all the influences make for evil; because they are the hotbeds of the epidemics that carry death to rich and poor alike; the nurseries of pauperism and crime."</blockquote>
+      <p>Riis's book shocked middle-class Americans and helped launch the reform movement that would eventually produce building codes, public health laws, and settlement houses.</p>
+    `
+  },
+  may_laws: {
+    kicker: "Primary Source",
+    title: "The May Laws",
+    meta: "Russian Empire, 1882",
+    body: `
+      <p>Following the assassination of Tsar Alexander II in 1881, the Russian government blamed Jews and passed the May Laws, which:</p>
+      <ul style="margin:0.5rem 0 0.8rem 1.5rem;">
+        <li>Forbade Jews from living outside the Pale of Settlement</li>
+        <li>Banned Jews from owning or renting land outside cities</li>
+        <li>Prohibited Jewish business on Sundays and Christian holidays</li>
+        <li>Set quotas limiting Jewish students in high schools and universities</li>
+      </ul>
+      <p>Between 1881 and 1914, more than <strong>2 million</strong> Jews left the Russian Empire. About 75% came to the United States.</p>
+    `
+  },
+  inspection: {
+    kicker: "Primary Source",
+    title: "The Ellis Island Medical Inspection",
+    meta: "U.S. Public Health Service procedure, c. 1907",
+    body: `
+      <p>Immigrants climbed the Great Hall staircase while doctors watched from the top — this "six-second physical" flagged anyone who limped, coughed, or seemed breathless.</p>
+      <p>Doctors then used chalk to mark coats with letters signaling suspected conditions:</p>
+      <blockquote style="font-family:'Special Elite',monospace;">
+        <strong>L</strong> = lameness · <strong>H</strong> = heart · <strong>E</strong> = eyes ·
+        <strong>X</strong> = suspected mental defect · <strong>CT</strong> = trachoma (eye disease)
+      </blockquote>
+      <p>Trachoma — a contagious eye infection — caused more deportations than any other condition. Inspectors turned back an eyelid with a buttonhook to check. The procedure was painful and terrified arrivals.</p>
+      <p>About <strong>2%</strong> of arrivals were denied entry. But for that family, the denial was a catastrophe: a child sent back alone while parents stayed, or a whole family returning to nothing.</p>
+    `
+  },
+  immigration_act_1891: {
+    kicker: "Primary Source",
+    title: "Immigration Act of 1891",
+    meta: "U.S. Congress, March 3, 1891",
+    body: `
+      <p>The 1891 act created the federal Office of Immigration and the list of "excludable classes" — categories of people who could be denied entry:</p>
+      <blockquote>"All idiots, insane persons, paupers or persons likely to become a public charge, persons suffering from a loathsome or a dangerous contagious disease, persons who have been convicted of a felony... polygamists..."</blockquote>
+      <p>The phrase "<strong>likely to become a public charge</strong>" (LPC) gave inspectors enormous power. A pregnant woman traveling alone, an elderly widow with no skills, or anyone without money could be turned away.</p>
+    `
+  },
+  nativist_cartoon: {
+    kicker: "Primary Source",
+    title: "Looking Backward",
+    meta: "Joseph Keppler political cartoon, 1893 — Puck magazine",
+    body: `
+      <p>The cartoon shows five wealthy, well-dressed American men blocking a poor immigrant from landing. Behind them rise the shadows of their own immigrant ancestors — Irish, German, Dutch, English — arriving with the same ragged bundles.</p>
+      <blockquote>"Those who came over in the Mayflower are always the worst enemies of those who come over in the next boat." — caption interpretation</blockquote>
+      <p><em>Nativism</em> — the belief that native-born Americans deserve priority over immigrants — has flared up repeatedly in U.S. history. In the 1890s and 1900s, organizations like the Immigration Restriction League pushed for literacy tests and national-origin quotas.</p>
+    `
+  },
+  passage_ticket: {
+    kicker: "Primary Source",
+    title: "A Steerage Ticket",
+    meta: "Hamburg-America Line, c. 1905",
+    body: `
+      <p>By 1900, competition between steamship lines (Hamburg-America, North German Lloyd, Cunard, White Star) had driven steerage fares as low as <strong>$25–$35</strong> — roughly 3–6 months' wages for a peasant family.</p>
+      <p>The lines made enormous profits: a ship could carry 2,000 steerage passengers on a single crossing, stacked in bunks three-high in airless holds below deck.</p>
+      <p>Steamship companies actually <em>recruited</em> emigrants. Agents traveled through villages in Italy, Poland, and Russia selling tickets and promising streets paved with gold.</p>
+    `
+  },
+  homestead: {
+    kicker: "Primary Source",
+    title: "The Homestead Act",
+    meta: "U.S. Congress, May 20, 1862",
+    body: `
+      <p>The Homestead Act granted <strong>160 acres</strong> of western land to any adult who would live on and farm it for five years. The cost: a small filing fee.</p>
+      <p>By 1900, more than 80 million acres had been claimed. Scandinavian, German, and Czech immigrants especially flocked to Minnesota, the Dakotas, and Nebraska.</p>
+      <p>The land, of course, had been taken from Native American nations through treaties broken, wars fought, and reservations shrunk. The "empty frontier" was not empty.</p>
+    `
+  }
+};
+
+// ---------- ORIGINS ----------
+const ORIGINS = [
+  {
+    id: "italian",
+    name: "Giuseppe / Maria",
+    surname: "Ricci",
+    region: "Southern Italy",
+    period: "1905",
+    port: "Naples",
+    desc: "A peasant family from a village near Naples. The land is tired, the volcano has erupted, and a cousin in New York writes that the factories are hiring.",
+    startYear: 1905,
+    startMoney: "12 lire",
+    startFamily: "Parents, 3 siblings",
+    mapStart: "naples"
+  },
+  {
+    id: "irish",
+    name: "Bridget / Patrick",
+    surname: "O'Connell",
+    region: "County Cork, Ireland",
+    period: "1883",
+    port: "Queenstown (Cobh)",
+    desc: "A tenant farmer's child in a country still scarred by the Great Famine. Rents are rising, the landlord is English, and your older sister already works as a maid in Boston.",
+    startYear: 1883,
+    startMoney: "£2",
+    startFamily: "Widowed mother, 4 siblings",
+    mapStart: "queenstown"
+  },
+  {
+    id: "russian_jew",
+    name: "Shaindel / Mendel",
+    surname: "Rabinowitz",
+    region: "The Pale of Settlement, Russian Empire",
+    period: "1903",
+    port: "Hamburg (via Germany)",
+    desc: "A Jewish teenager in a small town where the May Laws have closed off most trades. Rumors of a coming pogrom spread through the marketplace. An uncle in New York's Lower East Side has sent money for a ticket.",
+    startYear: 1903,
+    startMoney: "80 rubles",
+    startFamily: "Parents, 2 siblings, grandmother",
+    mapStart: "hamburg"
+  }
+];
+
+// ---------- SCENES ----------
+// Each scene is either shared (same content for all origins) or branches by origin.
+// Scene types:
+//   narrative: story text + continue button
+//   choice: story text + choice cards (each can reveal factors and set outcomes)
+//   reflection: final form
+
+const SCENES = [
+  // ============ SCENE 0: ORIGIN ============
+  {
+    id: "origin",
+    location: (s) => s.origin.region,
+    date: (s) => s.origin.period,
+    mapStage: (s) => s.origin.mapStart,
+    mapLocation: (s) => s.origin.port.toUpperCase() + " REGION",
+    title: (s) => "Home",
+    intro: (s) => {
+      const o = s.origin;
+      if (o.id === "italian") return `
+        <p>The sun is merciless over the terraced hillside. You are fifteen years old, the oldest of four children, and this year the tomato crop has failed again. Your father's small plot — rented from the <em>padrone</em> at the big house — produces less each season.</p>
+        <p>Last month, Mount Vesuvius erupted. Ash covered the village for two weeks. The olive trees are coated grey. The baby got sick breathing it.</p>
+        <p>Tonight, at the kitchen table, your father reads aloud a letter from Uncle Antonio in a place called <em>Nuova York</em>. Antonio works on something called a "subway." He makes three American dollars a day. Three dollars.</p>
+        <blockquote>"A man can feed his family here. The work is hard but it is work. Come, nipote. I will send the ticket."</blockquote>
+      `;
+      if (o.id === "irish") return `
+        <p>The rain has not stopped in three weeks. Your mother — widowed when you were seven — sits by the turf fire mending the same pair of trousers for the fourth time. There are five mouths to feed and the rent is due Friday.</p>
+        <p>Forty years ago the potato blight killed a million Irish. Your grandmother survived it. She says the English landlords sent food <em>out</em> of Ireland while people starved. You grew up with those stories.</p>
+        <p>Your older sister Mary has been in Boston three years now, working as a housemaid for a family named Cabot. Her last letter arrived with a small brown envelope — <em>passage money</em>, enough for one.</p>
+        <blockquote>"Come away, Bridie. There is no life for you here. In America, I have my own bed and meat for supper three times a week."</blockquote>
+      `;
+      if (o.id === "russian_jew") return `
+        <p>The bell above the bakery door jangles. Three Cossacks enter. Your father's face goes still. They take two loaves without paying and leave.</p>
+        <p>You are sixteen. You live in the Pale of Settlement — the only part of the Russian Empire where Jews are permitted to live. The May Laws restrict where you can go, what you can own, and which schools will take you. This morning the newspaper from the capital reports another pogrom — in Kishinev this time. Forty-nine Jews killed. Hundreds wounded. Homes burned.</p>
+        <p>Your uncle Isaac left for America four years ago. He lives on a street in New York called Hester. He has sent a letter, and folded inside it are seventy-five rubles — enough for a steerage ticket to New York.</p>
+        <blockquote>"In America, I go to shul without looking over my shoulder. No Cossack will touch you here. Come."</blockquote>
+      `;
+    },
+    factorsOnEntry: (s) => {
+      if (s.origin.id === "italian") return ["poverty", "natural_disaster", "letters_home"];
+      if (s.origin.id === "irish") return ["poverty", "absentee_landlords", "letters_home", "family_network"];
+      if (s.origin.id === "russian_jew") return ["pogroms", "religious_persecution", "letters_home"];
+      return [];
+    },
+    sources: ["lazarus"],
+    type: "choice",
+    prompt: "Your family asks you: will you go?",
+    choices: [
+      {
+        text: "Yes. Take the ticket. Leave tomorrow.",
+        flavor: "Brave, or desperate, or both.",
+        outcome: (s) => `<p>You will go. Your mother weeps but nods. There are papers to arrange, a wooden trunk to pack, and one last night in the only bed you have ever known.</p>`,
+        factors: []
+      },
+      {
+        text: "Not yet. I want to understand why so many people are leaving.",
+        flavor: "Listen to the village elders first.",
+        outcome: (s) => {
+          if (s.origin.id === "italian") return `<p>The old men in the piazza tell you: <em>La miseria</em>. The misery. Taxes have tripled since unification. The government in Rome takes from the south and builds in the north. Cholera came in '84 and killed thousands. Eleven men from your village have already gone to America. Nine sent for their families.</p>`;
+          if (s.origin.id === "irish") return `<p>Your mother walks you to the cliff above the harbor. "Look there," she says, pointing at the emigrant ship anchored in the bay. "Every family in this parish has a son or daughter on a ship like that. The landlords raise the rent. The crops fail. The English take the rest. There is nothing here but going."</p>`;
+          if (s.origin.id === "russian_jew") return `<p>In the synagogue basement, your rabbi speaks quietly. "In the last twenty years, two hundred pogroms. The Tsar's soldiers stand aside. America is not perfect — but in America, they do not burn our houses." He places his hand on your head.</p>`;
+        },
+        factors: (s) => {
+          if (s.origin.id === "italian") return ["overpopulation", "disease", "family_network"];
+          if (s.origin.id === "irish") return ["famine", "land_shortage", "conscription"];
+          if (s.origin.id === "russian_jew") return ["political_oppression", "religious_freedom"];
+          return [];
+        }
+      }
+    ]
+  },
+
+  // ============ SCENE 1: PREPARATION / LEAVING ============
+  {
+    id: "leaving",
+    location: (s) => s.origin.port + " Harbor",
+    date: (s) => s.origin.period,
+    mapStage: (s) => s.origin.mapStart,
+    mapLocation: (s) => s.origin.port.toUpperCase(),
+    title: () => "The Port",
+    intro: (s) => {
+      const o = s.origin;
+      if (o.id === "italian") return `
+        <p>Naples in 1905 is loud, crowded, sea-smelling. Tens of thousands of emigrants flood the port every month. Shipping agents for the Hamburg-America Line and the North German Lloyd shout prices in Italian, German, Yiddish, Polish.</p>
+        <p>Your father presses 80 lire into your hand — nearly everything the family has. Your mother slips a small silver chain around your neck. "For emergencies," she whispers. "And for remembering."</p>
+      `;
+      if (o.id === "irish") return `
+        <p>Queenstown — the emigrant port on the south coast — is gray and wet. The White Star Line pier is crowded with families saying goodbye. Many of them will never see each other again.</p>
+        <p>A priest moves among the waiting crowd, hearing confessions and blessing the travelers. An old woman keens — the traditional Irish cry for the dead — because for many families, emigration was a kind of death.</p>
+      `;
+      if (o.id === "russian_jew") return `
+        <p>You have been three weeks on the road. Walking, then rail, then more walking — smugglers across the German border at night because the Russian government has made leaving harder than arriving.</p>
+        <p>Hamburg is enormous, impossible, full of languages you do not understand. Hamburg-America Line runs "emigrant barracks" near the port, sealed compounds where steerage passengers wait inspection. Your clothes are disinfected. Your head is shaved for lice. You sleep on a wooden bunk.</p>
+      `;
+    },
+    factorsOnEntry: ["steamship_lines"],
+    sources: ["passage_ticket"],
+    type: "choice",
+    prompt: "The ticket agent offers you three options. Which do you buy?",
+    choices: [
+      {
+        text: "Steerage — $25. Below decks. Shared bunks. No privacy.",
+        flavor: "What most emigrants can afford. And what most emigrants endure.",
+        outcome: () => `<p>You hand over nearly all your money for a steerage ticket. Second class cabins are six times the price. First class is impossible. You join the thousand-plus other steerage passengers crowding the lowest deck.</p>`,
+        factors: ["steerage"],
+        effects: { money: "2 dollars", health: "Good" }
+      },
+      {
+        text: "Pay the smuggler extra to get you a second-class ticket under a false name.",
+        flavor: "Risky — but second class passengers often skip Ellis Island entirely.",
+        outcome: () => `<p>The smuggler takes your money and disappears. By the time you realize what has happened, the ship is boarding. You beg the steerage agent for a last-minute ticket and somehow one is found — but now you have nothing left at all.</p>`,
+        factors: ["steerage"],
+        effects: { money: "0", hope: "Shaken" }
+      },
+      {
+        text: "Wait a few more weeks. Maybe save a bit more money.",
+        flavor: "Patience has a price, too.",
+        outcome: (s) => {
+          if (s.origin.id === "russian_jew") return `<p>You wait. Three weeks later, a pogrom spreads to the next town over. Your family insists you go <em>now</em>. You board the next ship with what little you have.</p>`;
+          return `<p>You wait a month. Winter storms delay sailings. Prices rise. When you finally board, you have less money than if you had gone the first day.</p>`;
+        },
+        factors: [],
+        effects: { money: "1 dollar", hope: "Tired" }
+      }
+    ]
+  },
+
+  // ============ SCENE 2: ATLANTIC CROSSING ============
+  {
+    id: "voyage",
+    location: () => "Atlantic Ocean",
+    date: (s) => s.origin.period,
+    mapStage: () => "atlantic",
+    mapLocation: () => "ATLANTIC CROSSING",
+    title: () => "Steerage",
+    intro: () => `
+      <p>The ship is a floating tenement. Eight hundred or a thousand of you share the lowest deck — men in one section, women and children in another, bunks stacked three high with barely room to sit up. The ceiling drips. The air smells of vomit, sweat, and coal smoke.</p>
+      <p>There are no portholes. Meals — potatoes, thin soup, black bread — are served from large kettles twice a day. Many passengers are too seasick to eat. A woman two bunks over has been coughing for three days.</p>
+      <p>The voyage takes twelve to fourteen days.</p>
+    `,
+    factorsOnEntry: [],
+    sources: [],
+    type: "choice",
+    prompt: "By the sixth day, the coughing woman is worse. A crewman says she has typhus. Her child — maybe four years old — sits next to her. The mother asks if you can watch the child while she rests. What do you do?",
+    choices: [
+      {
+        text: "Take the child. It is the human thing to do.",
+        flavor: "But typhus is contagious, and you have no way to wash.",
+        outcome: () => `<p>You hold the child while the mother sleeps. She does not wake up. The crew wraps her in canvas and commits her body to the sea the next morning. You keep the child near you for the rest of the crossing. At Ellis Island, the child's uncle — waiting on the pier — will take her. You will never see her again.</p>`,
+        factors: [],
+        effects: { health: "Exposed to typhus" }
+      },
+      {
+        text: "Keep your distance. You have your own family to think about.",
+        flavor: "Fever on a ship can kill everyone in a bunk row.",
+        outcome: () => `<p>You turn away. The child cries for hours. Another woman takes her. The mother dies before dawn. You tell yourself you had no choice — and you try to believe it.</p>`,
+        factors: [],
+        effects: { hope: "Hardened" }
+      },
+      {
+        text: "Bring the woman water and food. Ask the ship's doctor to come.",
+        flavor: "There is one doctor for a thousand passengers.",
+        outcome: () => `<p>The doctor comes, shakes his head, moves on. You keep bringing water through the night. The woman dies anyway, but quietly, with water on her lips. You hope, later, that it was a small mercy.</p>`,
+        factors: [],
+        effects: { health: "Good" }
+      }
+    ]
+  },
+
+  // ============ SCENE 3: FIRST SIGHT ============
+  {
+    id: "arrival",
+    location: () => "New York Harbor",
+    date: (s) => s.origin.period,
+    mapStage: () => "ellis",
+    mapLocation: () => "NEW YORK HARBOR",
+    title: () => "First Sight",
+    intro: () => `
+      <p>Before dawn on the fourteenth morning, the ship's engines change pitch. You feel it before you know what it means. A ripple moves through steerage. People push up the stairs toward the open deck.</p>
+      <p>Through the fog, a shape: enormous, green in the cold light, a woman holding a torch above the harbor.</p>
+      <blockquote>"La Liberté! Libertad! Frayhayt! Freedom!"</blockquote>
+      <p>Around you, strangers who have shared a fetid bunk for two weeks are weeping, praying, crossing themselves. Some sink to their knees. Others simply stare.</p>
+      <p>Then, closer: the red-brick buildings of Ellis Island rise out of the water. The ship slows. A smaller boat — a ferry — pulls alongside to take the steerage passengers ashore. The cabin passengers, meanwhile, have already been inspected on board and released directly into the city.</p>
+    `,
+    factorsOnEntry: ["ellis_inspection"],
+    sources: ["lazarus"],
+    type: "narrative",
+    continueText: "Board the ferry to Ellis Island →"
+  },
+
+  // ============ SCENE 4: MEDICAL INSPECTION ============
+  {
+    id: "medical",
+    location: () => "Ellis Island — Great Hall",
+    date: (s) => s.origin.period,
+    mapStage: () => "ellis",
+    mapLocation: () => "ELLIS ISLAND",
+    title: () => "The Six-Second Physical",
+    intro: () => `
+      <p>A clerk pins a numbered tag to your coat. You join a line on the great iron staircase leading up to the Registry Room. The line shuffles forward.</p>
+      <p>You do not know it yet, but the doctors at the top of the stairs have been watching you climb. They are looking for anyone who limps, wheezes, or turns pale. This is the "six-second physical."</p>
+      <p>At the top, a doctor in a dark blue uniform turns each immigrant's face toward the light. He lifts your eyelid with a <em>buttonhook</em> — a small metal instrument used for buttoning shoes. It is a test for <strong>trachoma</strong>, a contagious eye disease that causes blindness. Trachoma is the number-one reason people are turned back.</p>
+      <p>Behind you, a boy of about ten is pulled from the line. His father tries to follow; a guard holds him back. The father is marked with chalk: <strong>SC</strong> — "scalp" (ringworm). They will be detained for treatment, or deported.</p>
+    `,
+    factorsOnEntry: [],
+    sources: ["inspection"],
+    type: "choice",
+    prompt: "The doctor examines you. What happens?",
+    choices: [
+      {
+        text: "You have been healthy the whole voyage. You pass quickly.",
+        flavor: "Roll your eyes up, answer 'yes' to every question, keep moving.",
+        outcome: () => `<p>The doctor waves you through. No chalk mark. You exhale for what feels like the first time in hours.</p>`,
+        factors: [],
+        effects: { health: "Good" }
+      },
+      {
+        text: "You have had a cough since the voyage. The doctor hears it.",
+        flavor: "Chalk may be coming.",
+        outcome: () => `<p>The doctor draws a large white <strong>H</strong> on your coat — suspected heart or lung condition. You are pulled aside for a second, longer exam. If you pass, you continue. If you fail, you are held for days, sometimes weeks — or sent back across the ocean at the steamship line's expense.</p><p>After two anxious days in the hospital wing, you are cleared. The <strong>H</strong> is rubbed off your coat.</p>`,
+        factors: [],
+        effects: { health: "Shaken but cleared" }
+      },
+      {
+        text: "Your younger cousin traveled with you. She is frail and has an eye infection.",
+        flavor: "The hardest choice of all.",
+        outcome: () => `<p>Her eyelid is turned up. <strong>CT</strong> — trachoma. The inspectors explain calmly: she cannot enter. She may be held here for weeks, then sent back alone. Or one of her parents — or you — must return with her. Or she is sent back on the next ship while the family stays.</p><p>Your aunt, weeping, says she will go back with her daughter. The rest of you continue into America. Thousands of families made this choice. Some were never whole again.</p>`,
+        factors: [],
+        effects: { family: "Separated at Ellis", hope: "Broken but holding" }
+      }
+    ]
+  },
+
+  // ============ SCENE 5: LEGAL INSPECTION ============
+  {
+    id: "legal",
+    location: () => "Ellis Island — Registry Room",
+    date: (s) => s.origin.period,
+    mapStage: () => "ellis",
+    mapLocation: () => "ELLIS ISLAND",
+    title: () => "29 Questions",
+    intro: () => `
+      <p>You wait on a wooden bench in the vast Registry Room. High above, arched windows flood the hall with light. Inspectors sit behind raised desks like judges, each with an interpreter beside them. The building echoes with dozens of languages.</p>
+      <p>When your turn comes, the inspector glances at the ship's manifest — a long book where your name was written when you boarded. He asks you 29 questions. Your answers must match what you told the steamship agent in Europe. If they don't, you are pulled aside.</p>
+      <ul style="margin:0.5rem 0 1rem 1.5rem; font-family:'Source Sans Pro',sans-serif; font-size:0.92rem;">
+        <li>What is your name?</li>
+        <li>How old are you?</li>
+        <li>Can you read and write?</li>
+        <li>What is your occupation?</li>
+        <li>Who paid for your passage?</li>
+        <li>Is anyone meeting you? Who? What is the address?</li>
+        <li>Do you have work waiting for you?</li>
+        <li>How much money do you have on you?</li>
+        <li>Are you a polygamist? An anarchist?</li>
+      </ul>
+    `,
+    factorsOnEntry: [],
+    sources: ["immigration_act_1891", "nativist_cartoon"],
+    type: "choice",
+    prompt: "The inspector asks: 'Do you have work waiting for you in America?' This is a trap. Saying YES means you've signed a labor contract — illegal under the 1885 Foran Act. Saying NO means you might be 'likely to become a public charge.' What do you say?",
+    choices: [
+      {
+        text: "\"No. But my uncle will help me find work.\"",
+        flavor: "Honest, and technically correct.",
+        outcome: () => `<p>"Where is your uncle? How much money does he have?" The inspector writes for a long moment. Finally, he stamps your paper: <strong>ADMITTED</strong>. You have passed.</p>`,
+        factors: ["family_network"],
+        effects: {}
+      },
+      {
+        text: "\"Yes. My cousin has arranged a job at a factory.\"",
+        flavor: "You want to sound responsible. This may backfire.",
+        outcome: () => `<p>The inspector's pen pauses. "A pre-arranged contract?" He marks your paper with an ominous letter and sends you to a Board of Special Inquiry. After three days of detention, a judge questions your cousin (who takes a ferry from Manhattan to testify) and decides that your arrangement was only a "promise of help," not a contract. You are admitted — but you have lost three days and nearly your nerve.</p>`,
+        factors: [],
+        effects: { hope: "Shaken" }
+      },
+      {
+        text: "\"No one is waiting. No, I have no money. No, I have no plan.\"",
+        flavor: "Don't.",
+        outcome: () => `<p>The inspector frowns. "LPC" — likely to become a public charge — goes on your paper. You are held for a Board of Special Inquiry hearing. If no sponsor can be produced, you will be deported. Luckily — barely — someone finds your uncle's name on another arrival's papers. You are admitted after four days of terror in the detention dormitory.</p>`,
+        factors: [],
+        effects: { money: "0", hope: "Exhausted" }
+      }
+    ]
+  },
+
+  // ============ SCENE 6: THE NAME ============
+  {
+    id: "name",
+    location: () => "Ellis Island — Registry Room",
+    date: (s) => s.origin.period,
+    mapStage: () => "ellis",
+    mapLocation: () => "ELLIS ISLAND",
+    title: () => "Your Name",
+    intro: (s) => `
+      <p>The inspector looks down at his ledger. "Name?"</p>
+      <p>The interpreter relays your answer. The inspector frowns — the letters are strange to him. He writes what he thinks he hears.</p>
+      <p><em>(Historians debate how often Ellis Island inspectors actually "changed" names. Most simply copied what the manifest said. But many immigrants changed their own names — shortly before the voyage, on the voyage, or in the weeks after arriving — to sound more American, to fit on a job application, to escape a past.)</em></p>
+      <p>The inspector looks up, pen poised. Your family name is <strong>${s.origin.surname}</strong>.</p>
+    `,
+    factorsOnEntry: [],
+    sources: [],
+    type: "choice",
+    prompt: "What will your name be in America?",
+    choices: [
+      {
+        text: "Keep it exactly. Say it slowly, make him spell it right.",
+        flavor: "Your name is who you are. It came across the ocean with you.",
+        outcome: (s) => `<p>You say it three times. The inspector writes <strong>${s.origin.surname}</strong>. A generation from now, your grandchildren will still bear the name you carried across the Atlantic.</p>`,
+        factors: [],
+        effects: {}
+      },
+      {
+        text: "Shorten it. Make it easier for Americans to say.",
+        flavor: "A small sacrifice for a quieter life.",
+        outcome: (s) => {
+          const shortened = { "Ricci": "Rich", "O'Connell": "Connell", "Rabinowitz": "Robbins" }[s.origin.surname] || s.origin.surname;
+          return `<p>You shorten it to <strong>${shortened}</strong>. Years later, your children will barely remember the original. When your granddaughter does a family tree in the 1980s, she will feel something like grief — and something like gratitude.</p>`;
+        },
+        factors: [],
+        effects: {}
+      },
+      {
+        text: "Let the inspector write whatever he hears. It's just a name.",
+        flavor: "You are already so tired.",
+        outcome: (s) => {
+          const mis = { "Ricci": "Richey", "O'Connell": "Connelly", "Rabinowitz": "Raben" }[s.origin.surname] || s.origin.surname;
+          return `<p>He writes <strong>${mis}</strong>. You don't correct him. You will not correct anyone, ever, for the rest of your life. Your grandchildren will spend decades trying to find the village you came from, because no one ever wrote down the right name.</p>`;
+        },
+        factors: [],
+        effects: {}
+      }
+    ]
+  },
+
+  // ============ SCENE 7: MANHATTAN ============
+  {
+    id: "manhattan",
+    location: () => "Lower East Side, Manhattan",
+    date: (s) => s.origin.period,
+    mapStage: () => "nyc",
+    mapLocation: () => "NEW YORK CITY",
+    title: () => "The City",
+    intro: (s) => {
+      const o = s.origin;
+      const welcomer = o.id === "italian" ? "Uncle Antonio" : o.id === "irish" ? "your sister Mary" : "Uncle Isaac";
+      const neighborhood = o.id === "italian" ? "Mulberry Street — Little Italy" : o.id === "irish" ? "a boarding house on Charlestown Street, Boston" : "Hester Street — the Jewish Lower East Side";
+      return `
+        <p>You step off the ferry at the Battery. The city hits like a fist: horse carts, trolleys, elevated trains screaming overhead, shouting in a dozen languages, a smell of coal smoke and horse manure and frying food.</p>
+        <p>${welcomer.charAt(0).toUpperCase() + welcomer.slice(1)} finds you. You do not recognize each other at first — the last photograph is four years old. Then you do. You embrace and do not let go for a long time.</p>
+        <p>${welcomer.charAt(0).toUpperCase() + welcomer.slice(1)} takes you by trolley, then by foot, to <strong>${neighborhood}</strong>. The tenement building has six floors, no elevator, a shared privy in the hallway, one gas lamp per floor. Your family will share two rooms with another family until you can afford more.</p>
+        <p>Rent: $9 a month. Starting wage at the garment shop: $5 a week. It will be enough. Barely.</p>
+      `;
+    },
+    factorsOnEntry: (s) => {
+      const f = ["jobs", "family_network", "nativism"];
+      if (s.origin.id === "italian") f.push("birds_of_passage");
+      if (s.origin.id === "russian_jew") f.push("religious_freedom", "education");
+      if (s.origin.id === "irish") f.push("democracy");
+      return f;
+    },
+    sources: ["riis", "nativist_cartoon"],
+    type: "choice",
+    prompt: "The first week. You need work. What do you do?",
+    choices: [
+      {
+        text: "Take the first factory job offered — long hours, low pay, but steady.",
+        flavor: "Most immigrants did exactly this.",
+        outcome: () => `<p>Twelve-hour shifts, six days a week. Piecework. Your back aches every night, but on Friday you bring home $5. You send $2 of it home to the village by Western Union. Within a year, you will send for a younger sibling.</p>`,
+        factors: ["jobs"],
+        effects: { money: "$5/week", hope: "Determined" }
+      },
+      {
+        text: "Go to night school. Learn English. Try for something better.",
+        flavor: "Settlement houses — like Hull House in Chicago, Henry Street in NYC — offered free classes.",
+        outcome: () => `<p>You work twelve hours by day and study by night at the Educational Alliance on East Broadway. It takes two years, but your English is good enough for a clerk's job. It pays $8 a week. Your children will go to public school.</p>`,
+        factors: ["education"],
+        effects: { money: "$8/week (eventually)", hope: "Rising" }
+      },
+      {
+        text: "Save every penny. Plan to return to the old country with the savings.",
+        flavor: "About a third of Italian immigrants did go back — but many of them came back to America again.",
+        outcome: (s) => {
+          if (s.origin.id === "italian") return `<p>You live on almost nothing for three years. You sleep four to a room. You send $60 home — enough to buy a small piece of land near the village. You plan to return. But then you meet someone on Mulberry Street. You marry. Your children are born here. You never go back to Italy, though you always mean to.</p>`;
+          return `<p>You save. You plan to return. You never do. The years pass. The village you remember changes in your mind into something half-real. Your children grow up American and cannot speak the language of your grandmother.</p>`;
+        },
+        factors: ["birds_of_passage"],
+        effects: { money: "Savings grow", hope: "Divided" }
+      }
+    ]
+  },
+
+  // ============ SCENE 8: REFLECTION ============
+  {
+    id: "reflection",
+    location: () => "The United States",
+    date: (s) => `${s.origin.period} and beyond`,
+    mapStage: () => "nyc",
+    mapLocation: () => "AMERICA",
+    title: () => "A Letter Home",
+    intro: (s) => `
+      <p>It has been one year since you arrived. Tonight you are sitting at a small wooden table in your tenement, with a stub of pencil and a cheap sheet of paper, to write a letter to your family in ${s.origin.region}.</p>
+      <p>You have discovered <strong>${s.discoveredFactors.length}</strong> forces — push factors that drove you from home, and pull factors that drew you here. Historians today still study these same forces to understand why 23 million people came to America between 1880 and 1920.</p>
+    `,
+    factorsOnEntry: [],
+    sources: [],
+    type: "reflection"
+  }
+];
+
+// ============================================================
+// RENDERING
+// ============================================================
+
+function $(id) { return document.getElementById(id); }
+
+function updateStats() {
+  $("stat-year").textContent = state.year;
+  $("stat-money").textContent = state.money;
+  $("stat-family").textContent = state.family;
+  $("stat-health").textContent = state.health;
+  $("stat-hope").textContent = state.hope;
+  $("factor-count").textContent = state.discoveredFactors.length;
+}
+
+function updateMap(stageId) {
+  const dots = ["dot-naples", "dot-queenstown", "dot-hamburg", "dot-atlantic", "dot-ellis", "dot-nyc"];
+  const sequence = {
+    naples:     ["naples", "atlantic", "ellis", "nyc"],
+    queenstown: ["queenstown", "atlantic", "ellis", "nyc"],
+    hamburg:    ["hamburg", "atlantic", "ellis", "nyc"]
+  };
+  const origin = state.origin ? state.origin.mapStart : null;
+  if (!origin) return;
+  const seq = sequence[origin];
+  const idx = seq.indexOf(stageId);
+  dots.forEach(id => {
+    const g = $(id);
+    if (!g) return;
+    const dot = g.querySelector(".map-dot");
+    const label = g.querySelector(".map-label");
+    dot.classList.remove("visited", "current");
+    label.classList.remove("visited", "current");
+  });
+  if (idx >= 0) {
+    for (let i = 0; i < idx; i++) {
+      const g = $("dot-" + seq[i]);
+      if (g) {
+        g.querySelector(".map-dot").classList.add("visited");
+        g.querySelector(".map-label").classList.add("visited");
+      }
+    }
+    const current = $("dot-" + seq[idx]);
+    if (current) {
+      current.querySelector(".map-dot").classList.add("current");
+      current.querySelector(".map-label").classList.add("current");
+    }
+  }
+  // Journey lines
+  const l1 = $("journey-line-1");
+  const l2 = $("journey-line-2");
+  if (l1) l1.classList.toggle("active", idx >= 1);
+  if (l2) l2.classList.toggle("active", idx >= 2);
+
+  // Animate origin line from starting port to Atlantic
+  if (l1 && idx >= 1) {
+    const startX = { naples: 800, queenstown: 628, hamburg: 770 }[origin];
+    const startY = { naples: 165, queenstown: 95, hamburg: 70 }[origin];
+    l1.setAttribute("d", `M ${startX} ${startY} Q 600 60 480 120`);
+  }
+}
+
+function addFactor(key) {
+  if (!FACTORS[key]) return false;
+  if (state.discoveredFactors.includes(key)) return false;
+  state.discoveredFactors.push(key);
+  return true;
+}
+
+function renderFactorReveal(keys) {
+  if (!keys || keys.length === 0) return "";
+  return keys.map(k => {
+    const f = FACTORS[k];
+    if (!f) return "";
+    return `
+      <div class="factor-reveal">
+        <span class="factor-tag ${f.type}">${f.type} factor</span>
+        <span class="factor-name">${f.name}</span>
+        <span class="factor-desc">${f.desc}</span>
+      </div>
+    `;
+  }).join("");
+}
+
+function resolveFn(maybeFn) {
+  return typeof maybeFn === "function" ? maybeFn(state) : maybeFn;
+}
+
+function renderScene() {
+  const scene = SCENES[state.sceneIndex];
+  if (!scene) return;
+
+  const container = $("scene-container");
+  container.style.display = "block";
+  $("origin-screen").style.display = "none";
+
+  // Update location/map
+  const mapStage = resolveFn(scene.mapStage);
+  if (mapStage) {
+    state.mapStage = mapStage;
+    updateMap(mapStage);
+    $("map-location").textContent = resolveFn(scene.mapLocation) || "—";
+    $("map-date").textContent = resolveFn(scene.date) || "";
+    $("map-panel").classList.add("active");
+  }
+
+  // Apply factors on entry
+  const entryFactors = resolveFn(scene.factorsOnEntry) || [];
+  const newlyDiscovered = [];
+  entryFactors.forEach(k => { if (addFactor(k)) newlyDiscovered.push(k); });
+
+  // Build HTML
+  let html = "";
+  html += `<div class="scene-location">${resolveFn(scene.location)}</div>`;
+  html += `<div class="scene-date">${resolveFn(scene.date)}</div>`;
+  html += `<h2 class="scene-title">${resolveFn(scene.title)}</h2>`;
+  html += `<div class="scene-body">${resolveFn(scene.intro)}</div>`;
+
+  if (newlyDiscovered.length > 0) {
+    html += renderFactorReveal(newlyDiscovered);
+  }
+
+  // Primary sources
+  if (scene.sources && scene.sources.length > 0) {
+    html += `<div style="margin: 1rem 0;">`;
+    scene.sources.forEach(sid => {
+      const src = SOURCES[sid];
+      if (src) {
+        html += `<span class="source-link" data-source="${sid}">${src.title}</span>`;
+      }
+    });
+    html += `</div>`;
+  }
+
+  // Scene-type body
+  if (scene.type === "narrative") {
+    html += `<button class="btn" id="continue-btn">${scene.continueText || "Continue"}</button>`;
+  } else if (scene.type === "choice") {
+    if (scene.prompt) html += `<div style="margin-top:2rem; font-weight:700; font-size:1.05rem;">${scene.prompt}</div>`;
+    html += `<div class="choices" id="choices-list">`;
+    scene.choices.forEach((c, i) => {
+      html += `
+        <button class="choice-card" data-choice="${i}">
+          ${c.text}
+          ${c.flavor ? `<span class="choice-flavor">${c.flavor}</span>` : ""}
+        </button>
+      `;
+    });
+    html += `</div>`;
+  } else if (scene.type === "reflection") {
+    html += `<div class="reflection-summary">
+      <h4>Your Journey</h4>
+      <p style="margin-bottom:0.8rem;"><strong>${state.origin.name} ${state.origin.surname}</strong> — ${state.origin.region}, ${state.origin.period}</p>
+      <p style="font-size:0.95rem; color:var(--ink-light);">You arrived with ${state.money} to your name. Health: ${state.health}. Family: ${state.family}. You discovered ${state.discoveredFactors.length} historical forces along the way.</p>
+    </div>`;
+    html += `<div class="reflection-summary">
+      <h4>Push Factors You Experienced</h4>
+      ${renderFactorList("push")}
+    </div>`;
+    html += `<div class="reflection-summary">
+      <h4>Pull Factors That Drew You</h4>
+      ${renderFactorList("pull")}
+    </div>`;
+    html += `<div class="reflection-form">
+      <h4 style="font-family:'Source Sans Pro',sans-serif; font-size:0.85rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--accent); margin-bottom:0.5rem;">Write Your Letter Home</h4>
+      <p style="font-size:0.95rem; margin-bottom:0.8rem; color:var(--ink-light);">In 3–5 sentences, explain to your family back home: Which push factors made you leave? Which pull factors made America the destination? Would you do it again?</p>
+      <textarea id="reflection-text" placeholder="Dear Mama..."></textarea>
+      <button class="btn" id="finish-btn">Finish Simulation</button>
+    </div>`;
+  }
+
+  container.innerHTML = html;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  // Wire up
+  document.querySelectorAll(".source-link").forEach(el => {
+    el.addEventListener("click", () => openSource(el.dataset.source));
+  });
+
+  if (scene.type === "narrative") {
+    $("continue-btn").addEventListener("click", () => advance());
+  } else if (scene.type === "choice") {
+    document.querySelectorAll(".choice-card").forEach(el => {
+      el.addEventListener("click", () => handleChoice(parseInt(el.dataset.choice, 10)));
+    });
+  } else if (scene.type === "reflection") {
+    $("finish-btn").addEventListener("click", () => {
+      state.reflection = $("reflection-text").value.trim();
+      renderFinalScreen();
+    });
+  }
+
+  updateStats();
+}
+
+function renderFactorList(type) {
+  const items = state.discoveredFactors.filter(k => FACTORS[k] && FACTORS[k].type === type);
+  if (items.length === 0) return `<p style="font-style:italic; color:var(--ink-light);">None discovered yet.</p>`;
+  return items.map(k => {
+    const f = FACTORS[k];
+    return `<div style="margin-bottom:0.6rem; font-size:0.9rem;"><strong>${f.name}</strong> — <span style="color:var(--ink-light);">${f.desc}</span></div>`;
+  }).join("");
+}
+
+function handleChoice(idx) {
+  const scene = SCENES[state.sceneIndex];
+  const choice = scene.choices[idx];
+  if (!choice) return;
+
+  // Apply effects
+  if (choice.effects) {
+    if (choice.effects.money !== undefined) state.money = choice.effects.money;
+    if (choice.effects.health !== undefined) state.health = choice.effects.health;
+    if (choice.effects.family !== undefined) state.family = choice.effects.family;
+    if (choice.effects.hope !== undefined) state.hope = choice.effects.hope;
+  }
+
+  // Apply factors from choice
+  const choiceFactors = resolveFn(choice.factors) || [];
+  const newlyDiscovered = [];
+  choiceFactors.forEach(k => { if (addFactor(k)) newlyDiscovered.push(k); });
+
+  // Render outcome
+  const outcomeHtml = resolveFn(choice.outcome) || "";
+  const container = $("scene-container");
+  const outcomeDiv = document.createElement("div");
+  outcomeDiv.className = "outcome";
+  outcomeDiv.innerHTML = `<strong>Outcome:</strong> ${outcomeHtml}`;
+  // Replace choices with outcome + continue
+  const choicesList = $("choices-list");
+  if (choicesList) choicesList.remove();
+  const promptEl = container.querySelector('div[style*="margin-top:2rem"]');
+  if (promptEl) promptEl.remove();
+
+  container.appendChild(outcomeDiv);
+  if (newlyDiscovered.length > 0) {
+    const fr = document.createElement("div");
+    fr.innerHTML = renderFactorReveal(newlyDiscovered);
+    container.appendChild(fr);
+  }
+
+  const nextBtn = document.createElement("button");
+  nextBtn.className = "btn";
+  nextBtn.textContent = "Continue →";
+  nextBtn.addEventListener("click", () => advance());
+  container.appendChild(nextBtn);
+
+  updateStats();
+  window.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+}
+
+function advance() {
+  state.sceneIndex++;
+  if (state.sceneIndex >= SCENES.length) {
+    renderFinalScreen();
+  } else {
+    renderScene();
+  }
+}
+
+function renderFinalScreen() {
+  const container = $("scene-container");
+  container.innerHTML = `
+    <div class="scene-location">End of Simulation</div>
+    <div class="scene-date">Historical reflection</div>
+    <h2 class="scene-title">You Made It.</h2>
+    <div class="scene-body">
+      <p>Between 1880 and 1920, more than 23 million people did what you just did — crossed oceans, risked everything, reshaped America. Roughly 12 million of them came through Ellis Island.</p>
+      <p>But in 1921 and 1924, Congress passed the <strong>National Origins Quota Acts</strong>, sharply restricting immigration — especially from Southern and Eastern Europe. The door narrowed. For Jews in Europe in the 1930s and 40s, this would prove catastrophic.</p>
+      <p>The push and pull factors you discovered did not end in 1920. They continue today, across different borders, with different people. History's patterns are older than its names.</p>
+      ${state.reflection ? `<blockquote><strong>Your letter home:</strong><br>${state.reflection.replace(/\n/g, "<br>")}</blockquote>` : ""}
+    </div>
+    <div class="reflection-summary">
+      <h4>Factors You Discovered (${state.discoveredFactors.length} total)</h4>
+      <div style="margin-top:0.5rem;">
+        <div style="margin-bottom:1rem;"><strong style="color:var(--push);">Push Factors:</strong></div>
+        ${renderFactorList("push")}
+        <div style="margin:1rem 0;"><strong style="color:var(--pull);">Pull Factors:</strong></div>
+        ${renderFactorList("pull")}
+      </div>
+    </div>
+    <button class="btn" id="restart-final">Begin Again</button>
+    <button class="btn btn-ghost" id="print-final" style="margin-left:0.5rem;">Print Reflection</button>
+  `;
+  $("restart-final").addEventListener("click", restart);
+  $("print-final").addEventListener("click", () => window.print());
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function restart() {
+  state = {
+    origin: null,
+    sceneIndex: 0,
+    year: 1880, money: 0, family: "—", health: "Good", hope: "Uncertain",
+    location: "—", discoveredFactors: [], mapStage: null, reflection: ""
+  };
+  $("scene-container").style.display = "none";
+  $("map-panel").classList.remove("active");
+  renderOriginScreen();
+  updateStats();
+}
+
+// ============================================================
+// ORIGIN SELECT
+// ============================================================
+function renderOriginScreen() {
+  $("origin-screen").style.display = "block";
+  const grid = $("origin-grid");
+  grid.innerHTML = ORIGINS.map(o => `
+    <div class="origin-card" data-origin="${o.id}">
+      <div class="origin-region">${o.region} · ${o.period}</div>
+      <h3>${o.name} ${o.surname}</h3>
+      <div class="origin-desc">${o.desc}</div>
+      <div class="origin-select">Choose this story →</div>
+    </div>
+  `).join("");
+  grid.querySelectorAll(".origin-card").forEach(el => {
+    el.addEventListener("click", () => selectOrigin(el.dataset.origin));
+  });
+}
+
+function selectOrigin(id) {
+  const o = ORIGINS.find(x => x.id === id);
+  if (!o) return;
+  state.origin = o;
+  state.year = o.startYear;
+  state.money = o.startMoney;
+  state.family = o.startFamily;
+  state.health = "Good";
+  state.hope = "Uncertain";
+  state.sceneIndex = 0;
+  updateStats();
+  renderScene();
+}
+
+// ============================================================
+// MODAL (primary sources + factors log)
+// ============================================================
+function openSource(id) {
+  const src = SOURCES[id];
+  if (!src) return;
+  $("modal-content").innerHTML = `
+    <div class="modal-kicker">${src.kicker}</div>
+    <h3>${src.title}</h3>
+    <div class="modal-meta">${src.meta}</div>
+    <div class="modal-body">${src.body}</div>
+  `;
+  $("modal-backdrop").classList.add("active");
+}
+
+function openFactorsLog() {
+  const pushItems = state.discoveredFactors.filter(k => FACTORS[k].type === "push");
+  const pullItems = state.discoveredFactors.filter(k => FACTORS[k].type === "pull");
+  const renderList = (arr) => {
+    if (arr.length === 0) return `<div class="factor-list-empty">None yet.</div>`;
+    return `<div class="factor-list">${arr.map(k => {
+      const f = FACTORS[k];
+      return `<div class="factor-list-item"><span class="factor-tag ${f.type}">${f.type}</span><strong>${f.name}</strong><div style="margin-top:0.3rem; font-size:0.82rem; color:var(--ink-light);">${f.desc}</div></div>`;
+    }).join("")}</div>`;
+  };
+  $("modal-content").innerHTML = `
+    <div class="modal-kicker">Your Discoveries</div>
+    <h3>Push &amp; Pull Factors</h3>
+    <div class="modal-meta">${state.discoveredFactors.length} discovered so far</div>
+    <div class="modal-body">
+      <h4 style="margin-top:1rem; color:var(--push); font-family:'Source Sans Pro',sans-serif; font-size:0.9rem; text-transform:uppercase; letter-spacing:0.1em;">Push Factors (${pushItems.length})</h4>
+      ${renderList(pushItems)}
+      <h4 style="margin-top:1.5rem; color:var(--pull); font-family:'Source Sans Pro',sans-serif; font-size:0.9rem; text-transform:uppercase; letter-spacing:0.1em;">Pull Factors (${pullItems.length})</h4>
+      ${renderList(pullItems)}
+    </div>
+  `;
+  $("modal-backdrop").classList.add("active");
+}
+
+function closeModal() { $("modal-backdrop").classList.remove("active"); }
+
+// ============================================================
+// GATE
+// ============================================================
+function attemptEnter() {
+  const input = $("access-code").value.trim().toUpperCase();
+  if (input === ACCESS_CODE.toUpperCase()) {
+    $("title-screen").style.display = "none";
+    $("app").classList.add("active");
+    renderOriginScreen();
+    updateStats();
+  } else {
+    $("gate-error").textContent = "That code isn't quite right. Ask your teacher.";
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener("DOMContentLoaded", () => {
+  $("enter-btn").addEventListener("click", attemptEnter);
+  $("access-code").addEventListener("keypress", (e) => { if (e.key === "Enter") attemptEnter(); });
+  $("modal-close").addEventListener("click", closeModal);
+  $("modal-backdrop").addEventListener("click", (e) => { if (e.target.id === "modal-backdrop") closeModal(); });
+  $("factors-btn").addEventListener("click", openFactorsLog);
+  $("restart-btn").addEventListener("click", () => { if (confirm("Restart the simulation from the beginning?")) restart(); });
+});
+</script>
+</body>
+</html>
