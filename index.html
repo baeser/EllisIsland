@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ellis Island: 1880–1920</title>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+Pro:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet">
+<script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
 <style>
   :root {
     --paper: #f4ead5;
@@ -228,15 +230,14 @@
     position: relative;
     max-width: 1000px;
     margin: 0 auto;
-    height: 260px;
+    height: 320px;
     background: #0f1b2a;
     overflow: hidden;
   }
 
-  .map-svg {
+  #mapbox-container {
     width: 100%;
     height: 100%;
-    display: block;
   }
 
   .map-callout {
@@ -246,6 +247,7 @@
     font-family: 'Source Sans Pro', sans-serif;
     text-align: right;
     z-index: 5;
+    pointer-events: none;
   }
   .callout-location {
     font-size: 0.9rem;
@@ -253,33 +255,66 @@
     color: var(--gold);
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+    text-shadow: 0 1px 4px rgba(0,0,0,0.9);
   }
   .callout-date {
     font-size: 0.72rem;
-    color: rgba(255,255,255,0.7);
+    color: rgba(255,255,255,0.85);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
   }
 
-  .map-dot { fill: #3a5068; stroke: rgba(255,255,255,0.3); stroke-width: 1.5; transition: all 0.5s; }
-  .map-dot.visited { fill: var(--blue); stroke: rgba(255,255,255,0.7); }
-  .map-dot.current {
-    fill: var(--gold);
-    stroke: #fff;
-    stroke-width: 2;
-    filter: drop-shadow(0 0 8px rgba(184,134,11,0.8));
+  /* Mapbox marker styles */
+  .mapbox-marker {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: rgba(60, 70, 90, 0.7);
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    transition: background 0.4s ease, border 0.4s ease, box-shadow 0.4s ease;
+    position: relative;
   }
-  .map-label {
+
+  .mapbox-marker.visited {
+    background: var(--blue);
+    border: 2px solid rgba(255, 255, 255, 0.75);
+    box-shadow: 0 0 6px rgba(26, 58, 90, 0.6);
+  }
+
+  .mapbox-marker.current {
+    background: var(--gold);
+    border: 2px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 0 12px rgba(184,134,11, 0.85), 0 0 24px rgba(184,134,11, 0.45);
+    animation: markerPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes markerPulse {
+    0%, 100% { box-shadow: 0 0 12px rgba(184,134,11, 0.85), 0 0 24px rgba(184,134,11, 0.45); }
+    50%      { box-shadow: 0 0 20px rgba(184,134,11, 1),    0 0 40px rgba(184,134,11, 0.65); }
+  }
+
+  .mapbox-marker-label {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: 5px;
     font-family: 'Source Sans Pro', sans-serif;
     font-size: 10px;
     font-weight: 600;
-    fill: rgba(255,255,255,0.4);
-    text-anchor: middle;
-    transition: fill 0.5s;
+    color: rgba(255, 255, 255, 0.5);
+    white-space: nowrap;
+    text-align: center;
+    pointer-events: none;
+    transition: color 0.4s;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+    letter-spacing: 0.04em;
   }
-  .map-label.visited, .map-label.current { fill: rgba(255,255,255,0.9); }
-  .map-line { stroke: var(--gold); stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; opacity: 0; transition: opacity 0.6s; }
-  .map-line.active { opacity: 0.7; }
-  .map-land { fill: #1f3347; stroke: rgba(184,134,11,0.2); stroke-width: 0.5; }
+
+  .mapbox-marker.visited .mapbox-marker-label,
+  .mapbox-marker.current .mapbox-marker-label {
+    color: rgba(255, 255, 255, 0.95);
+  }
 
   /* ===== SCENE CONTAINER ===== */
   #scene-container {
@@ -696,52 +731,7 @@
         <div class="callout-location" id="map-location">—</div>
         <div class="callout-date" id="map-date">—</div>
       </div>
-      <svg class="map-svg" viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid meet">
-        <!-- Europe (right) -->
-        <path class="map-land" d="M 660 40 Q 700 30 760 50 Q 820 40 880 60 Q 940 70 960 110 Q 970 150 940 175 Q 900 195 860 190 Q 820 200 790 185 Q 760 195 730 180 Q 700 170 680 150 Q 660 135 655 100 Z"/>
-        <!-- Italian boot -->
-        <path class="map-land" d="M 790 130 Q 800 135 810 155 Q 815 180 810 200 Q 800 215 795 210 Q 790 195 792 175 Q 788 155 790 130 Z"/>
-        <!-- Britain / Ireland -->
-        <path class="map-land" d="M 640 60 Q 655 55 670 70 Q 675 95 665 110 Q 650 115 640 105 Q 635 85 640 60 Z"/>
-        <path class="map-land" d="M 615 75 Q 625 70 635 85 Q 635 100 625 105 Q 615 100 615 75 Z"/>
-
-        <!-- USA East Coast (left) -->
-        <path class="map-land" d="M 40 70 Q 80 50 140 65 Q 200 60 240 90 Q 270 120 250 160 Q 220 185 180 180 Q 130 185 90 170 Q 50 150 35 110 Z"/>
-
-        <!-- Journey line -->
-        <path id="journey-line-1" class="map-line" d="M 800 140 Q 600 60 350 100" />
-        <path id="journey-line-2" class="map-line" d="M 350 100 Q 280 110 230 125" />
-
-        <!-- Origin dots (Europe) -->
-        <g id="dot-naples">
-          <circle class="map-dot" cx="800" cy="165" r="6"/>
-          <text class="map-label" x="800" y="190">Naples</text>
-        </g>
-        <g id="dot-queenstown">
-          <circle class="map-dot" cx="628" cy="95" r="6"/>
-          <text class="map-label" x="628" y="75">Queenstown</text>
-        </g>
-        <g id="dot-hamburg">
-          <circle class="map-dot" cx="770" cy="70" r="6"/>
-          <text class="map-label" x="770" y="55">Hamburg</text>
-        </g>
-
-        <!-- Atlantic crossing (middle) -->
-        <g id="dot-atlantic">
-          <circle class="map-dot" cx="480" cy="120" r="6"/>
-          <text class="map-label" x="480" y="145">Atlantic</text>
-        </g>
-
-        <!-- Ellis Island / NYC -->
-        <g id="dot-ellis">
-          <circle class="map-dot" cx="225" cy="125" r="6"/>
-          <text class="map-label" x="225" y="150">Ellis Island</text>
-        </g>
-        <g id="dot-nyc">
-          <circle class="map-dot" cx="215" cy="110" r="5"/>
-          <text class="map-label" x="215" y="100">New York</text>
-        </g>
-      </svg>
+      <div id="mapbox-container"></div>
     </div>
   </div>
 
@@ -1388,50 +1378,143 @@ function updateStats() {
   $("factor-count").textContent = state.discoveredFactors.length;
 }
 
-function updateMap(stageId) {
-  const dots = ["dot-naples", "dot-queenstown", "dot-hamburg", "dot-atlantic", "dot-ellis", "dot-nyc"];
-  const sequence = {
-    naples:     ["naples", "atlantic", "ellis", "nyc"],
-    queenstown: ["queenstown", "atlantic", "ellis", "nyc"],
-    hamburg:    ["hamburg", "atlantic", "ellis", "nyc"]
-  };
-  const origin = state.origin ? state.origin.mapStart : null;
-  if (!origin) return;
-  const seq = sequence[origin];
-  const idx = seq.indexOf(stageId);
-  dots.forEach(id => {
-    const g = $(id);
-    if (!g) return;
-    const dot = g.querySelector(".map-dot");
-    const label = g.querySelector(".map-label");
-    dot.classList.remove("visited", "current");
-    label.classList.remove("visited", "current");
-  });
-  if (idx >= 0) {
-    for (let i = 0; i < idx; i++) {
-      const g = $("dot-" + seq[i]);
-      if (g) {
-        g.querySelector(".map-dot").classList.add("visited");
-        g.querySelector(".map-label").classList.add("visited");
-      }
-    }
-    const current = $("dot-" + seq[idx]);
-    if (current) {
-      current.querySelector(".map-dot").classList.add("current");
-      current.querySelector(".map-label").classList.add("current");
-    }
-  }
-  // Journey lines
-  const l1 = $("journey-line-1");
-  const l2 = $("journey-line-2");
-  if (l1) l1.classList.toggle("active", idx >= 1);
-  if (l2) l2.classList.toggle("active", idx >= 2);
+// ---------- MAPBOX ----------
+const MAPBOX_TOKEN = "pk.eyJ1IjoiYmFlc2VyIiwiYSI6ImNtbjh5a3hwaTAzMzkyd3ExMXF2ZWlwdWYifQ.lm_CGFr5rvTYNKb3_aG_Xg";
 
-  // Animate origin line from starting port to Atlantic
-  if (l1 && idx >= 1) {
-    const startX = { naples: 800, queenstown: 628, hamburg: 770 }[origin];
-    const startY = { naples: 165, queenstown: 95, hamburg: 70 }[origin];
-    l1.setAttribute("d", `M ${startX} ${startY} Q 600 60 480 120`);
+// Real-world coordinates [lng, lat] for every stop.
+const mapLocations = {
+  naples:     { lng: 14.2681, lat: 40.8518, label: "NAPLES" },
+  queenstown: { lng: -8.2967, lat: 51.8509, label: "QUEENSTOWN" },
+  hamburg:    { lng:  9.9937, lat: 53.5511, label: "HAMBURG" },
+  atlantic:   { lng:-40.0000, lat: 45.0000, label: "ATLANTIC" },
+  ellis:      { lng:-74.0394, lat: 40.6994, label: "ELLIS ISLAND" },
+  nyc:        { lng:-73.9857, lat: 40.7484, label: "NEW YORK" }
+};
+
+// Per-origin sequence of stops.
+const journeySequence = {
+  naples:     ["naples", "atlantic", "ellis", "nyc"],
+  queenstown: ["queenstown", "atlantic", "ellis", "nyc"],
+  hamburg:    ["hamburg", "atlantic", "ellis", "nyc"]
+};
+
+let mapboxMap = null;
+let mapboxMarkers = {};
+let mapboxInitialized = false;
+let visitedStops = [];
+
+function initMapbox() {
+  if (mapboxInitialized) return;
+  if (typeof mapboxgl === "undefined") return;
+  mapboxInitialized = true;
+
+  mapboxgl.accessToken = MAPBOX_TOKEN;
+
+  mapboxMap = new mapboxgl.Map({
+    container: "mapbox-container",
+    style: "mapbox://styles/mapbox/dark-v11",
+    center: [-30, 47],
+    zoom: 2.2,
+    scrollZoom: false,
+    attributionControl: false
+  });
+
+  mapboxMap.addControl(new mapboxgl.AttributionControl({ compact: true }), "bottom-right");
+  mapboxMap.on("click", () => { mapboxMap.scrollZoom.enable(); });
+
+  requestAnimationFrame(() => { mapboxMap.resize(); });
+
+  mapboxMap.on("style.load", () => {
+    // Journey-line source (empty until a voyage starts).
+    mapboxMap.addSource("journey-line", {
+      type: "geojson",
+      data: { type: "Feature", geometry: { type: "LineString", coordinates: [] } }
+    });
+
+    mapboxMap.addLayer({
+      id: "journey-line-layer",
+      type: "line",
+      source: "journey-line",
+      paint: {
+        "line-color": "#b8860b",
+        "line-width": 2.5,
+        "line-dasharray": [2, 1.5],
+        "line-opacity": 0.85
+      }
+    });
+
+    // Create one marker per possible stop.
+    Object.entries(mapLocations).forEach(([key, loc]) => {
+      const el = document.createElement("div");
+      el.className = "mapbox-marker";
+      el.setAttribute("data-stop", key);
+
+      const label = document.createElement("div");
+      label.className = "mapbox-marker-label";
+      label.textContent = loc.label;
+      el.appendChild(label);
+
+      const marker = new mapboxgl.Marker({ element: el, anchor: "center" })
+        .setLngLat([loc.lng, loc.lat])
+        .addTo(mapboxMap);
+
+      mapboxMarkers[key] = { marker, element: el };
+    });
+  });
+}
+
+function getZoomForStop(stop) {
+  if (stop === "ellis" || stop === "nyc") return 8;
+  if (stop === "atlantic") return 3;
+  return 5.5;
+}
+
+function updateJourneyLine() {
+  if (!mapboxMap || !mapboxMap.getSource("journey-line")) return;
+  const coords = visitedStops
+    .map(s => mapLocations[s])
+    .filter(Boolean)
+    .map(l => [l.lng, l.lat]);
+  mapboxMap.getSource("journey-line").setData({
+    type: "Feature",
+    geometry: { type: "LineString", coordinates: coords }
+  });
+}
+
+function updateMapboxMarkers(currentStop) {
+  Object.entries(mapboxMarkers).forEach(([key, { element }]) => {
+    element.classList.remove("visited", "current");
+    if (visitedStops.includes(key) && key !== currentStop) element.classList.add("visited");
+    if (key === currentStop) element.classList.add("current");
+  });
+  updateJourneyLine();
+}
+
+function updateMap(stageId) {
+  const origin = state.origin ? state.origin.mapStart : null;
+  if (!origin || !stageId) return;
+
+  const seq = journeySequence[origin];
+  if (!seq) return;
+  const idx = seq.indexOf(stageId);
+  if (idx < 0) return;
+
+  // Rebuild the visited list from origin → current stop.
+  visitedStops = seq.slice(0, idx + 1);
+
+  if (!mapboxMap) return;
+
+  updateMapboxMarkers(stageId);
+
+  const loc = mapLocations[stageId];
+  if (loc) {
+    mapboxMap.flyTo({
+      center: [loc.lng, loc.lat],
+      zoom: getZoomForStop(stageId),
+      speed: 0.7,
+      curve: 1.6,
+      essential: true
+    });
   }
 }
 
@@ -1473,10 +1556,18 @@ function renderScene() {
   const mapStage = resolveFn(scene.mapStage);
   if (mapStage) {
     state.mapStage = mapStage;
-    updateMap(mapStage);
     $("map-location").textContent = resolveFn(scene.mapLocation) || "—";
     $("map-date").textContent = resolveFn(scene.date) || "";
     $("map-panel").classList.add("active");
+    // Init on first reveal (so the container has real dimensions), then update.
+    if (!mapboxInitialized) {
+      initMapbox();
+      // Wait for style to load before the first fly-to.
+      mapboxMap && mapboxMap.on("style.load", () => updateMap(state.mapStage));
+    } else {
+      mapboxMap && mapboxMap.resize();
+      updateMap(mapStage);
+    }
   }
 
   // Apply factors on entry
@@ -1669,6 +1760,12 @@ function restart() {
     year: 1880, money: 0, family: "—", health: "Good", hope: "Uncertain",
     location: "—", discoveredFactors: [], mapStage: null, reflection: ""
   };
+  visitedStops = [];
+  if (mapboxMap) {
+    Object.values(mapboxMarkers).forEach(({ element }) => element.classList.remove("visited", "current"));
+    if (mapboxMap.getSource("journey-line")) updateJourneyLine();
+    mapboxMap.flyTo({ center: [-30, 47], zoom: 2.2, speed: 0.8, essential: true });
+  }
   $("scene-container").style.display = "none";
   $("map-panel").classList.remove("active");
   renderOriginScreen();
